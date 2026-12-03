@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureExam | Student Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/login.js" defer></script>
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="index.html">
+            <span class="brand-icon">SE</span>
+            <span>Secure<span class="brand-light">Exam</span></span>
+        </a>
+        <span class="status-pill"><span class="status-dot"></span> DEMO PORTAL</span>
+    </header>
+
+    <main class="login-layout">
+        <section class="hero-panel">
+            <span class="eyebrow">ONLINE ASSESSMENT PLATFORM</span>
+            <h1>Exams made<br>simple. <span>Secure.</span></h1>
+            <p>Welcome to your online examination portal. Sign in to review your instructions and begin your assessment.</p>
+
+            <div class="feature-list">
+                <div class="feature">
+                    <span class="feature-icon">✓</span>
+                    <div><strong>Simple examination flow</strong><small>Instructions, questions and results in one place</small></div>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">◷</span>
+                    <div><strong>Timed assessment</strong><small>Keep track of your remaining exam time</small></div>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">▣</span>
+                    <div><strong>Student-focused design</strong><small>A clear, distraction-free interface</small></div>
+                </div>
+            </div>
+
+            <p class="hero-note">Student demonstration environment · Phase 1</p>
+        </section>
+
+        <section class="login-card">
+            <div class="card-heading">
+                <span class="eyebrow">STUDENT ACCESS</span>
+                <h2>Welcome back</h2>
+                <p>Enter your details to access the demo examination.</p>
+            </div>
+
+            <form id="loginForm">
+                <label for="studentName">Full name</label>
+                <input id="studentName" name="studentName" type="text"
+                       placeholder="Enter your full name" maxlength="80" required>
+
+                <label for="studentId">Student ID</label>
+                <input id="studentId" name="studentId" type="text"
+                       placeholder="e.g. SCFU124010" maxlength="30" required>
+
+                <div id="loginError" class="message error-message" role="alert" hidden></div>
+
+                <button class="btn btn-primary btn-full" type="submit">
+                    Continue to examination <span>→</span>
+                </button>
+            </form>
+
+            <div class="demo-notice">
+                <strong>Demo access</strong>
+                <p>This is a project demonstration. The login does not verify credentials against a server.</p>
+            </div>
+            <p class="card-footer">SecureExam · Academic demonstration project</p>
+        </section>
+    </main>
+</div>
+<script src="/js/login.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureExam | Examination</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+
+    <style>
+        /* The hidden attribute must override the main stylesheet. */
+        [hidden] {
+            display: none !important;
+        }
+
+        /* Hide all technical monitoring details from students. */
+        #examWebcamPanel h2,
+        #examWebcamPanel > p,
+        #examWebcamPanel > input,
+        #examWebcamPanel > button:not(#startExamButton) {
+            display: none !important;
+        }
+
+        /* Show only the student-facing instructions and Start button. */
+       #examWebcamPanel #cameraInstructions {
+    display: block !important;
+}
+
+#examWebcamPanel #cameraInstructions p {
+    display: block !important;
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+        /* Keep the camera available for detection without showing its feed. */
+        #examWebcamPanel #webcam {
+            position: fixed !important;
+            left: -10000px !important;
+            top: 0 !important;
+            width: 320px !important;
+            height: 240px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Prevent CSS grid rules from revealing hidden questions. */
+        #examContent[hidden],
+        .exam-layout[hidden] {
+            display: none !important;
+        }
+
+        /* Prominent student-facing incident warning. */
+        #warningBox {
+            position: fixed !important;
+            inset: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(20, 0, 0, 0.78);
+            z-index: 999999 !important;
+        }
+
+        #warningBox[hidden] {
+            display: none !important;
+        }
+
+        #warningBox .warning-card {
+            width: min(100%, 620px);
+            padding: 36px 24px;
+            border: 4px solid #ffffff;
+            border-radius: 18px;
+            background: #c40000;
+            color: #ffffff;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.65);
+        }
+
+        #warningBox .warning-title {
+            margin: 0 0 18px;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 900;
+        }
+
+        #warningBox .warning-message {
+            margin: 0;
+            font-size: clamp(19px, 3vw, 25px);
+            font-weight: 800;
+            line-height: 1.5;
+        }
+    </style>
+
+
+    <script src="/js/timer.js" defer></script>
+    <script type="module" src="/js/head-monitor.js"></script>
+    <script src="/js/incident-integration.js" defer></script>
+    <script src="/js/exam.js" defer></script>
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="/index.html">
+            <span class="brand-icon">SE</span>
+            <span>Secure<span class="brand-light">Exam</span></span>
+        </a>
+
+        <span class="status-pill">
+            <span class="status-dot"></span> SECURE EXAMINATION
+        </span>
+    </header>
+
+    <main class="main-content">
+        <div class="exam-header">
+            <div>
+                <h1>General Computer Science</h1>
+                <p id="studentWelcome">Student examination</p>
+            </div>
+
+            <div class="timer-box">
+                <span>TIME REMAINING</span>
+                <strong id="timer">15:00</strong>
+            </div>
+        </div>
+
+        <div id="examMessage" class="message" role="status" hidden></div>
+
+        <!-- Camera runs in the background. -->
+        <section class="content-card" id="examWebcamPanel">
+
+            <h2>Examination Instructions</h2>
+
+            <div id="cameraInstructions">
+                <p>
+                    <strong>1. Automatic Camera Activation:</strong>
+                    When you click Start Exam, your camera will start automatically
+                    and run in the background. You will not see a camera preview.
+                </p>
+
+                <p>
+                    <strong>2. Head Movement Detection:</strong>
+                    The system monitors head movements using a 25-degree angle
+                    threshold. Sustained movement beyond this threshold may trigger
+                    a suspicious activity warning.
+                </p>
+
+                <p>
+                    <strong>3. Warning System:</strong>
+                    If suspicious head movement is detected, a warning will appear.
+                    Face the screen immediately.
+                </p>
+
+                <p>
+                    <strong>4. Automatic Examination Termination:</strong>
+                    After three suspicious head-movement warnings, a final warning
+                    will appear. Your examination will end after a 3-second countdown.
+                </p>
+
+                <p>
+                    <strong>5. Before Starting:</strong>
+                    Sit comfortably, maintain proper lighting, and keep your face
+                    visible to the camera.
+                </p>
+
+                <p><strong>Please read these instructions before starting the exam.</strong></p>
+            </div>
+
+            <video
+                    id="webcam"
+                    autoplay
+                    muted
+                    playsinline
+                    aria-hidden="true"
+            ></video>
+
+            <!-- Keep these IDs for head-monitor.js compatibility. -->
+            <p id="status" hidden>Waiting to start exam</p>
+            <p hidden>Head angle: <strong id="angle">--°</strong></p>
+            <p hidden>Turn duration: <strong id="duration">0.0 s</strong></p>
+            <p hidden>Monitoring state: <strong id="state">Waiting</strong></p>
+
+            <input type="hidden" id="angleThreshold" value="25">
+            <input type="hidden" id="durationThreshold" value="3">
+
+            <button id="startBtn" type="button" hidden disabled>Start Camera</button>
+            <button id="calibrateBtn" type="button" hidden disabled>Calibrate</button>
+            <button id="stopBtn" type="button" hidden disabled>Stop Camera</button>
+
+            <button class="btn btn-primary" id="startExamButton" type="button">
+                Start Exam
+            </button>
+        </section>
+
+        <!-- Questions stay hidden until exam.js completes verification. -->
+        <div class="exam-layout" id="examContent" hidden>
+            <section class="content-card">
+                <div class="question-meta">
+                    <span id="questionCounter">Question 1 of 10</span>
+                    <span>1 mark</span>
+                </div>
+
+                <div class="progress-track">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+
+                <h2 id="questionText" class="question-text">
+                    Loading question...
+                </h2>
+
+                <div id="optionsList" class="options-list"></div>
+
+                <div class="exam-footer">
+                    <button class="btn btn-secondary" id="previousButton" type="button">
+                        ← Previous
+                    </button>
+
+                    <button class="btn btn-secondary" id="clearButton" type="button">
+                        Clear answer
+                    </button>
+
+                    <button class="btn btn-primary" id="nextButton" type="button">
+                        Next →
+                    </button>
+                </div>
+            </section>
+
+            <aside class="exam-sidebar">
+                <section class="content-card">
+                    <h2>Question palette</h2>
+
+                    <p class="page-description">
+                        Select a number to visit a question.
+                    </p>
+
+                    <div id="questionNav" class="question-nav"></div>
+
+                    <div class="legend">
+                        <span><i class="legend-current"></i> Current</span>
+                        <span><i></i> Answered</span>
+                    </div>
+
+                    <p id="answeredCount" class="sidebar-note">
+                        0 of 10 questions answered
+                    </p>
+
+                    <button class="btn btn-primary btn-full" id="submitButton" type="button">
+                        Submit examination
+                    </button>
+
+                    <p class="sidebar-note">
+                        Submitting ends the attempt and stops camera monitoring.
+                    </p>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+</body>
+</html>

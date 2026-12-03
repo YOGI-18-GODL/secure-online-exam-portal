@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureExam | Admin Dashboard</title>
+
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #111a2e;
+            --panel-light: #17233b;
+            --border: #263550;
+            --text: #edf3ff;
+            --muted: #92a2bd;
+            --blue: #6d8cff;
+            --cyan: #43d9e8;
+            --green: #42d6a4;
+            --yellow: #f6c85f;
+            --red: #ff7b8b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            padding: 28px 18px;
+            background: #0e1729;
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 30px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #6d8cff, #43d9e8);
+            color: #071122;
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        .brand h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: .3px;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .nav-label {
+            padding: 12px 10px;
+            color: #6f819f;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 5px 0;
+            padding: 13px 12px;
+            border-radius: 10px;
+            color: #aab8d0;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-link.active {
+            color: white;
+            background: linear-gradient(100deg, #263c70, #1b2a48);
+            border: 1px solid #354e80;
+        }
+
+        .nav-link span:first-child {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-footer {
+            margin-top: 42px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #111d32;
+        }
+
+        .sidebar-footer strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .sidebar-footer p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .main {
+            min-width: 0;
+            flex: 1;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(24px, 3vw, 32px);
+            letter-spacing: -.7px;
+        }
+
+        .subtitle {
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #a9b8d0;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px #42d6a477;
+        }
+
+        .button {
+            border: 1px solid #354a70;
+            border-radius: 10px;
+            padding: 11px 15px;
+            color: white;
+            background: #1a2944;
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+        .button:hover {
+            background: #253858;
+        }
+
+        .button.primary {
+            background: linear-gradient(110deg, #5878f7, #627df1);
+            border-color: transparent;
+        }
+
+        .button:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, var(--panel), #10192b);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -38px;
+            top: -38px;
+            border-radius: 50%;
+            background: var(--glow, #6d8cff);
+            opacity: .12;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stat-icon {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: #253452;
+            font-size: 17px;
+        }
+
+        .stat-number {
+            margin: 17px 0 7px;
+            font-size: 30px;
+            font-weight: 750;
+            letter-spacing: -.7px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-foot {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .section {
+            min-width: 0;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 21px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .section-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .section-tools {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .field {
+            min-width: 150px;
+            padding: 10px 12px;
+            color: var(--text);
+            background: #0d1628;
+            border: 1px solid #2b3a56;
+            border-radius: 9px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .field:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #6d8cff20;
+        }
+
+        .field option {
+            background: #111a2e;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        thead {
+            background: #131f34;
+        }
+
+        th {
+            padding: 14px 16px;
+            color: #91a3c1;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        td {
+            padding: 15px 16px;
+            border-top: 1px solid #202d44;
+            color: #d9e3f5;
+            font-size: 12px;
+        }
+
+        tbody tr:hover {
+            background: #162239;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 9px;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .35px;
+        }
+
+        .badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-pending {
+            color: var(--yellow);
+            background: #f6c85f12;
+            border-color: #f6c85f35;
+        }
+
+        .badge-reviewed {
+            color: var(--green);
+            background: #42d6a412;
+            border-color: #42d6a435;
+        }
+
+        .badge-dismissed {
+            color: #b8c4d9;
+            background: #aab8d012;
+            border-color: #aab8d030;
+        }
+
+        .note-cell {
+            max-width: 260px;
+            white-space: normal;
+            line-height: 1.5;
+            color: #aebdd3;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .section-message {
+            padding: 12px 20px;
+            color: var(--muted);
+            font-size: 11px;
+            border-top: 1px solid #202d44;
+        }
+
+        .section-message.error {
+            color: var(--red);
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 4px 2px 15px;
+            color: #70819e;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .main {
+                padding: 22px;
+            }
+
+            .sidebar {
+                width: 205px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 14px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding-bottom: 10px;
+            }
+
+            .nav-label,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .nav-link {
+                display: inline-flex;
+                margin: 4px;
+                padding: 9px;
+            }
+
+            .main {
+                padding: 18px 12px;
+            }
+
+            .topbar,
+            .section-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .top-actions {
+                flex-wrap: wrap;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 25px;
+            }
+
+            .section-tools {
+                width: 100%;
+            }
+
+            .field {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script src="/js/admin.js?v=6" defer></script>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SecureExam</h2>
+                <p>Monitoring console</p>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a class="nav-link active" href="#overview">
+            <span>▦</span><span>Overview</span>
+        </a>
+
+        <a class="nav-link" href="#incidents">
+            <span>◉</span><span>Incident Monitor</span>
+        </a>
+
+        <a class="nav-link" href="#results">
+            <span>▤</span><span>Exam Results</span>
+        </a>
+
+        <div class="sidebar-footer">
+            <strong>System monitoring</strong>
+            <p>Incident and exam records are loaded from your Spring Boot backend.</p>
+        </div>
+    </aside>
+
+    <main class="main" id="overview">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Administration / Overview</p>
+                <h1>Admin Dashboard</h1>
+                <p class="subtitle">
+                    Monitor suspicious activity and review submitted exam results.
+                </p>
+            </div>
+
+            <div class="top-actions">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    Auto-refresh enabled
+                </div>
+                <button class="button primary" id="refreshAllBtn" type="button">
+                    ↻ Refresh Dashboard
+                </button>
+            </div>
+        </header>
+
+        <section class="stats" aria-label="Dashboard statistics">
+            <article class="stat-card" style="--glow:#6d8cff">
+                <div class="stat-top">
+                    <span class="stat-label">Total Incidents</span>
+                    <span class="stat-icon">◉</span>
+                </div>
+                <div class="stat-number" id="totalIncidents">—</div>
+                <div class="stat-foot">Recorded activity events</div>
+            </article>
+
+            <article class="stat-card" style="--glow:#f6c85f">
+                <div class="stat-top">
+                    <span class="stat-label">Pending Review</span>
+                    <span class="stat-icon">◷</span>
+                </div>
+                <div class="stat-number" id="pendingIncidents">—</div>
+                <div class="stat-foot">Awaiting administrative review</div>
+            </article>
+
+            <article class="stat-card" style="--glow:#42d6a4">
+                <div class="stat-top">
+                    <span class="stat-label">Reviewed Incidents</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+                <div class="stat-number" id="reviewedIncidents">—</div>
+                <div class="stat-foot">Marked as reviewed in the database</div>
+            </article>
+
+            <article class="stat-card" style="--glow:#43d9e8">
+                <div class="stat-top">
+                    <span class="stat-label">Exam Submissions</span>
+                    <span class="stat-icon">▤</span>
+                </div>
+                <div class="stat-number" id="totalResults">—</div>
+                <div class="stat-foot">Exam result records</div>
+            </article>
+        </section>
+
+        <section class="section" id="incidents">
+            <div class="section-head">
+                <div>
+                    <h2>Suspicious Activity Monitor</h2>
+                    <p>Incident history recorded by the monitoring system.</p>
+                </div>
+
+                <div class="section-tools">
+                    <input
+                            class="field"
+                            id="incidentSearch"
+                            type="search"
+                            placeholder="Search incidents..."
+                            aria-label="Search incidents"
+                    >
+
+                    <select
+                            class="field"
+                            id="directionFilter"
+                            aria-label="Filter by direction"
+                    >
+                        <option value="">All directions</option>
+                        <option value="LEFT">Left</option>
+                        <option value="RIGHT">Right</option>
+                        <option value="UP">Up</option>
+                        <option value="DOWN">Down</option>
+                        <option value="CENTER">Center</option>
+                    </select>
+
+                    <button class="button" id="refreshIncidentsBtn" type="button">
+                        ↻ Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student ID</th>
+                        <th>Event</th>
+                        <th>Direction</th>
+                        <th>Angle</th>
+                        <th>Duration (s)</th>
+                        <th>Detected At</th>
+                        <th>Review Status</th>
+                        <th>Reviewer Note</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="incidentsTableBody">
+                    <tr><td colspan="10" class="muted">Loading incidents...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-message" id="incidentMessage" role="status">
+                Connecting to incident service...
+            </div>
+        </section>
+
+        <section class="section" id="results">
+            <div class="section-head">
+                <div>
+                    <h2>Exam Results</h2>
+                    <p>Submitted marks and exam records from the backend.</p>
+                </div>
+
+                <div class="section-tools">
+                    <input
+                            class="field"
+                            id="studentSearch"
+                            type="search"
+                            placeholder="Search student..."
+                            aria-label="Search exam results"
+                    >
+
+                    <button class="button" id="clearSearchBtn" type="button">
+                        Clear Filters
+                    </button>
+
+                    <button class="button" id="refreshResultsBtn" type="button">
+                        ↻ Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Result ID</th>
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Total Marks</th>
+                        <th>Submitted At</th>
+                    </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                    <tr><td colspan="5" class="muted">Loading exam results...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-message" id="resultsMessage" role="status">
+                Connecting to exam results service...
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>SecureExam · Admin Monitoring Console</span>
+            <span>Review information is displayed in read-only mode.</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tableBody = document.getElementById("incidentsTableBody");
+        if (!tableBody) return;
+
+        function makeReviewReadOnly() {
+            tableBody.querySelectorAll("tr").forEach(function (row) {
+                const cells = row.cells;
+
+                // Expected columns:
+                // 0 ID, 1 Student, 2 Event, 3 Direction,
+                // 4 Angle, 5 Duration, 6 Detected At,
+                // 7 Review Status, 8 Reviewer Note, 9 Action
+
+                if (cells.length < 9) return;
+
+                // Replace the status dropdown with plain text.
+                const statusSelect = cells[7].querySelector("select");
+
+                if (statusSelect) {
+                    const badge = document.createElement("span");
+                    const status = statusSelect.value || "PENDING";
+
+                    badge.className = "badge";
+                    badge.textContent = status.toUpperCase();
+
+                    const normalStatus = status.toUpperCase();
+                    badge.classList.add(
+                        normalStatus === "REVIEWED"
+                            ? "badge-reviewed"
+                            : normalStatus === "DISMISSED"
+                                ? "badge-dismissed"
+                                : "badge-pending"
+                    );
+
+                    cells[7].replaceChildren(badge);
+                }
+
+                // Replace the note editor with plain text.
+                const noteEditor = cells[8].querySelector("textarea, input");
+
+                if (noteEditor) {
+                    const note = document.createElement("span");
+                    note.className = "note-cell";
+                    note.textContent = noteEditor.value.trim() || "No review note";
+                    cells[8].replaceChildren(note);
+                }
+
+                // Remove Save Review and any other action buttons.
+                if (cells.length >= 10) {
+                    cells[9].querySelectorAll("button, input, select, textarea")
+                        .forEach(function (control) {
+                            control.remove();
+                        });
+
+                    if (!cells[9].textContent.trim()) {
+                        cells[9].textContent = "—";
+                    }
+                }
+            });
+        }
+
+        // Fix existing rows and any rows added by the old script.
+        const observer = new MutationObserver(makeReviewReadOnly);
+
+        observer.observe(tableBody, {
+            childList: true,
+            subtree: true
+        });
+
+        makeReviewReadOnly();
+    });
+</script>
+</body>
+</html>
+
+</body>
+</html>

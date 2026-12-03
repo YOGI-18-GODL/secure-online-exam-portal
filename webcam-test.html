@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcam Head-Turn Detection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        video {
+            width: 100%;
+            background: #020617;
+            border-radius: 10px;
+            transform: scaleX(-1);
+        }
+
+        .status {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #334155;
+        }
+
+        .metric {
+            margin: 18px 0;
+        }
+
+        .metric-label {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .metric-value {
+            display: block;
+            margin-top: 5px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+        }
+
+        input {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .warning {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .normal {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Webcam Head-Turn Detection</h1>
+    <p class="subtitle">
+        Prototype for the Secure Online Examination System
+    </p>
+
+    <div class="layout">
+        <section class="card">
+            <h2>Live Camera</h2>
+
+            <video id="webcam" autoplay playsinline muted></video>
+
+            <div id="status" class="status">
+                Camera not started.
+            </div>
+
+            <button id="startBtn">Start Webcam</button>
+            <button id="calibrateBtn" disabled>
+                Calibrate Normal Position
+            </button>
+            <button id="stopBtn" disabled>Stop Webcam</button>
+        </section>
+
+        <section class="card">
+            <h2>Detection Metrics</h2>
+
+            <div class="metric">
+                <span class="metric-label">Estimated Head Turn</span>
+                <span id="angle" class="metric-value">--°</span>
+            </div>
+
+            <div class="metric">
+                <span class="metric-label">Turn Duration</span>
+                <span id="duration" class="metric-value">0.0 s</span>
+            </div>
+
+            <div class="metric">
+                <span class="metric-label">Detection State</span>
+                <span id="state" class="metric-value">Idle</span>
+            </div>
+
+            <label for="angleThreshold">
+                Head Angle Threshold (degrees)
+            </label>
+            <input
+                    id="angleThreshold"
+                    type="number"
+                    min="5"
+                    max="60"
+                    value="25"
+            >
+
+            <label for="durationThreshold">
+                Warning Duration (seconds)
+            </label>
+            <input
+                    id="durationThreshold"
+                    type="number"
+                    min="1"
+                    max="30"
+                    value="3"
+                    step="0.5"
+            >
+
+            <p class="subtitle">
+                A warning indicates a sustained head turn, not proof
+                of cheating.
+            </p>
+        </section>
+    </div>
+</div>
+
+
+<script type="module" src="/js/head-monitor.js"></script>
+</body>
+</html>

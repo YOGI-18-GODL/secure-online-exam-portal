@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureExam | Results</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/result.js" defer></script>
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="index.html">
+            <span class="brand-icon">SE</span>
+            <span>Secure<span class="brand-light">Exam</span></span>
+        </a>
+        <span class="status-pill">DEMO RESULTS</span>
+    </header>
+
+    <main class="main-content">
+        <section class="result-banner">
+            <div class="result-check">✓</div>
+            <h1 id="resultTitle">Examination submitted!</h1>
+            <p id="resultDescription">Your demo examination has been completed.</p>
+            <div class="score-display" id="scoreDisplay">0/10</div>
+            <div class="score-label">DEMO SCORE</div>
+        </section>
+
+        <section class="content-card">
+            <h2>Performance summary</h2>
+            <div class="info-grid">
+                <div class="info-box">
+                    <span>Student</span>
+                    <strong id="studentNameResult">—</strong>
+                </div>
+                <div class="info-box">
+                    <span>Questions answered</span>
+                    <strong id="attemptedResult">0/10</strong>
+                </div>
+                <div class="info-box">
+                    <span>Accuracy</span>
+                    <strong id="accuracyResult">0%</strong>
+                </div>
+            </div>
+            <p id="submissionInfo"></p>
+        </section>
+
+        <section class="content-card">
+            <h2>Answer review</h2>
+            <p>Review the correct answers and your selected options below.</p>
+            <div id="reviewList" class="review-list"></div>
+        </section>
+
+        <div class="actions">
+            <button class="btn btn-secondary" id="homeButton" type="button">
+                Return to login
+            </button>
+            <button class="btn btn-primary" id="newExamButton" type="button">
+                Start a new demo →
+            </button>
+        </div>
+    </main>
+</div>
+</body>
+</html>
